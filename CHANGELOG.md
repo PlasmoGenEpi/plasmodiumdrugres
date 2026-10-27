@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Changed`
 
 - Bump `pmotools` from 1.1.0 to 1.2.1 for the PMO extraction modules
+- Pin [PGEcore](https://github.com/PlasmoGenEpi/PGEcore) to 0.2.0 (`bioconda::r-pgecore=0.2.0`) in every local module environment
+- Add optional `--fem_seed` for FreqEstimationModel. Leave it unset and PGEcore 0.2.0 draws a random seed; set an integer to repeat a run
+- Require the PGEcore 0.2.0 input columns at parameter validation: loci of interest need `aa_position` and a 3-base span (`end - start == 3`); allele tables need `reads`; panel BEDs need `length`; loci groups are validated for `group_id`, `gene_id`, and `aa_position`
 
 ### `Fixed`
 
