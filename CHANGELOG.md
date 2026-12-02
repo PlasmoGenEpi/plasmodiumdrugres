@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## v1.1.0dev - [unreleased]
 
+### `Changed`
+
+- Bump `pmotools` from 1.1.0 to 1.2.1 for the PMO extraction modules
+
 ### `Fixed`
 
 - `mhaps_freq` with `--pmo_population_fields` keeps each population index on the SLAF table, so `MERGE_TABLES` can pair it with prevalence and MLAF. Previously every SLAF file was renamed `collapsed_amino_acid_calls` unless `--population_assignment` was set, and the merge failed
