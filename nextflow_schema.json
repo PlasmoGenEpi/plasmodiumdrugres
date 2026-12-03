@@ -211,9 +211,9 @@
                     "fa_icon": "fas fa-users-cog"
                 },
                 "fem_seed": {
-                    "type": ["integer", "null"],
+                    "type": "integer",
                     "description": "Random seed for FreqEstimationModel when --mlaf_method is FEM.",
-                    "help_text": "Passed as --seed. Default 1, matching PGEcore 0.1.0, so a default FEM run can be repeated. The seed used is written to fem/<prefix>.convergence_summary.tsv. Set null to let PGEcore 0.2.0 draw a random seed; that seed is still recorded in the convergence summary.",
+                    "help_text": "Passed as --seed. Default 1, matching PGEcore 0.1.0, so a default FEM run can be repeated. The seed used is written to fem/<prefix>.convergence_summary.tsv.",
                     "default": 1,
                     "minimum": 0,
                     "fa_icon": "fas fa-users-cog"

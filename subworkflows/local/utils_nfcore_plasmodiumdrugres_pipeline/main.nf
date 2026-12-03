@@ -233,9 +233,15 @@ def alleleTableHeaderErrors(table_path) {
     def errors = []
     def header_line = null
     new File(file(table_path).toString()).withReader { reader ->
-        header_line = reader.readLine()
-        while (header_line != null && !header_line.trim()) {
-            header_line = reader.readLine()
+        def pending = reader.readLine()
+        // Skip a short run of leading blank lines without a while loop.
+        // Nextflow lint rejects while in pipeline scripts.
+        20.times {
+            if (header_line == null && pending != null && pending.trim()) {
+                header_line = pending
+            } else if (header_line == null) {
+                pending = reader.readLine()
+            }
         }
     }
     if (header_line == null) {
