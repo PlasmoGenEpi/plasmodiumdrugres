@@ -25,8 +25,11 @@ nextflow_process {
             def (pop, outFile) = process.out.mlaf.get(0)
 
             assert pop == 'amino_acid_calls'
-            assert path(outFile).parent.resolve('.command.sh').text.contains('--coi 3')
-            assert path(outFile).parent.resolve('.command.sh').text.contains('--seed 1')
+            def command = path(outFile).parent.resolve('.command.sh').text
+            assert command.contains('--coi 3')
+            assert command.contains('--seed 1')
+            assert command.contains('--convergence_summary_output amino_acid_calls.convergence_summary.tsv')
+            assert path(process.out.convergence.get(0)).exists()
 
             // output md5 check
             assert path(outFile).md5 == "b97dd756815f90e5db6115f33a742436"
@@ -52,7 +55,7 @@ nextflow_process {
             assert process.success
             def command = path(process.out.mlaf.get(0)[1]).parent.resolve('.command.sh').text
             assert command.contains('--coi 2')
-            assert !command.contains('--seed')
+            assert command.contains('--seed 1')
         }
 
     }

@@ -17,21 +17,24 @@ process FEM_WRAPPER {
     path loci_group_table
 
     output:
-    tuple val("${aa_calls.getBaseName(3)}"), path("${aa_calls.getBaseName(3)}.aa_mlaf.tsv") , emit: mlaf
-    path "versions.yml"                                                                     , emit: versions
+    tuple val("${aa_calls.getBaseName(3)}"), path("${aa_calls.getBaseName(3)}.aa_mlaf.tsv")           , emit: mlaf
+    path "${aa_calls.getBaseName(3)}.convergence_summary.tsv"                                         , emit: convergence
+    path "versions.yml"                                                                               , emit: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
     def extra_args = task.ext.args ? task.ext.args : ''
+    def stub = aa_calls.getBaseName(3)
 
     """
     export PATH="\$(Rscript -e 'cat(system.file(\"exec\", package = \"PGEcore\"))'):\${PATH}"
     FreqEstimationModel_wrapper \\
         --aa_calls ${aa_calls} \\
         --loci_groups ${loci_group_table} \\
-        --mlaf_output "${aa_calls.getBaseName(3)}.aa_mlaf.tsv" \\
+        --mlaf_output "${stub}.aa_mlaf.tsv" \\
+        --convergence_summary_output "${stub}.convergence_summary.tsv" \\
         ${extra_args}
 
     cat <<-END_VERSIONS > versions.yml

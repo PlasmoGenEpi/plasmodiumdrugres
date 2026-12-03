@@ -245,7 +245,7 @@ Do not set both `--population_assignment` and `--pmo_population_fields`; use one
 - `--slaf_method` - chosen method to estimate single locus allele frequencies (Default: `naive`; Options: `["IDM","naive","mhaps_freq"]`)
 - `--mlaf_method` - chosen method to estimate multi-locus allele frequencies (Default: `naive`; Options: `["MLBM","FEM","naive"]`)
 - `--fem_coi` - Average complexity of infection (COI) assumed for every specimen when running `--mlaf_method FEM` (Default: `3`). The pipeline does not estimate COI, so FEM applies this single value to all specimens. The default is a generic assumption rather than an estimate from your data; set it to the expected mean COI for your study population.
-- `--fem_seed` - Optional random seed passed to FreqEstimationModel when running `--mlaf_method FEM`. Leave unset and PGEcore 0.2.0 draws a new seed on every run. Set an integer to repeat a run.
+- `--fem_seed` - Random seed passed to FreqEstimationModel when running `--mlaf_method FEM` (Default: `1`). The seed used is written to `fem/<prefix>.convergence_summary.tsv`.
 - `--naive_slaf_method` - Chosen naive method when running `--slaf_method naive`. (Default: `read_count_prop`; Options: `["read_count_prop", "presence_absence"]`)
 
 ## Running the pipeline

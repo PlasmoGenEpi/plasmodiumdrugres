@@ -26,6 +26,11 @@ output:
           type: file
           description: FEM multilocus allele frequency table (tuple with stub name)
           pattern: "${aa_calls.getBaseName(3)}.aa_mlaf.tsv"
+  - convergence:
+      - "${aa_calls.getBaseName(3)}.convergence_summary.tsv":
+          type: file
+          description: Run-level FEM convergence summary, including the seed used. Published under fem/ when --mlaf_method is FEM.
+          pattern: "*.convergence_summary.tsv"
   - versions:
       - versions.yml:
           type: file
