@@ -226,6 +226,36 @@ workflow PIPELINE_COMPLETION {
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 //
+// The allele table can be large. Read only the header and require the columns
+// PGEcore needs. Do not validate each row here.
+//
+def alleleTableHeaderErrors(table_path) {
+    def errors = []
+    def header_line = null
+    new File(file(table_path).toString()).withReader { reader ->
+        header_line = reader.readLine()
+        while (header_line != null && !header_line.trim()) {
+            header_line = reader.readLine()
+        }
+    }
+    if (header_line == null) {
+        errors.add("Allele table '${table_path}' has no header.")
+        return errors
+    }
+    def delimiter = header_line.contains('\t') ? '\t' : ','
+    def header = header_line.split(delimiter, -1)*.trim()
+    if (header) {
+        header[0] = header[0].replaceFirst(/^\uFEFF/, '')
+    }
+    def required = ['specimen_name', 'target_name', 'seq', 'reads']
+    def missing = required.findAll { name -> !header.contains(name) }
+    if (missing) {
+        errors.add("Allele table '${table_path}' is missing required columns: ${missing.join(', ')}.")
+    }
+    return errors
+}
+
+//
 // PGEcore rejects a locus unless end - start == 3. Column presence is checked
 // by the loci schema; this catches a span other than 3 before translation runs.
 //
@@ -292,6 +322,9 @@ def validateInputParameters() {
         }
         if (params.pmo_population_fields) {
             validation_warnings.add("WARNING: 'pmo_population_fields' set with '--allele_table'. '--pmo_population_fields' is only used for PMO input and will be ignored.")
+        }
+        if (file(params.allele_table).exists()) {
+            validation_errors.addAll(alleleTableHeaderErrors(params.allele_table))
         }
     } else {
         validation_errors.add("Missing required parameter: Either '--pmo' or '--allele_table' must be set, but neither were.")

@@ -140,7 +140,7 @@ When running with an allele table you should create the following inputs:
 
 #### Allele Table
 
-You will need to create an allele table file that includes your genomic data. It has to be a tab-separated file with a header row and the four columns shown below.
+You will need to create an allele table file that includes your genomic data. It has to be a tab-separated file with a header row and the four columns shown below. The pipeline checks that header and does not validate each row at startup.
 
 ```bash
 --allele_table '[path to allele table file]'

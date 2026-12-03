@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Publish `fem/<prefix>.convergence_summary.tsv` when `--mlaf_method FEM` is run. The file records the seed used and run-level convergence diagnostics
 - Concatenate per-population summaries when a count column is numeric in one file and empty in another
 - Strip a trailing carriage return from population names read out of the population index lookup
-- Require the PGEcore 0.2.0 input columns at parameter validation: loci of interest need `aa_position` and a 3-base span (`end - start == 3`); allele tables need `reads`; panel BEDs need `length`; loci groups are validated for `group_id`, `gene_id`, and `aa_position`
+- Require the PGEcore 0.2.0 input columns at parameter validation: loci of interest need `aa_position` and a 3-base span (`end - start == 3`); allele tables need a header with `specimen_name`, `target_name`, `seq`, and `reads` (rows are not validated at startup); panel BEDs need `length`; loci groups are validated for `group_id`, `gene_id`, and `aa_position`
 
 ### `Fixed`
 
