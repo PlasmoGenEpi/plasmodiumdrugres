@@ -261,11 +261,12 @@ def alleleTableHeaderErrors(table_path) {
 //
 def lociCodonSpanErrors(loci_path) {
     def errors = []
-    def lines = file(loci_path).readLines().findAll { line -> line.trim() }
-    if (!lines) {
+    def lines = file(loci_path).readLines()
+    def header_idx = lines.findIndexOf { line -> line.trim() }
+    if (header_idx < 0) {
         return errors
     }
-    def header = lines[0].split('\t', -1)*.trim()
+    def header = lines[header_idx].split('\t', -1)*.trim()
     def start_idx = header.indexOf('start')
     def end_idx = header.indexOf('end')
     def gene_idx = header.indexOf('gene_id')
@@ -273,7 +274,10 @@ def lociCodonSpanErrors(loci_path) {
     if (start_idx < 0 || end_idx < 0) {
         return errors
     }
-    lines.drop(1).eachWithIndex { line, row_idx ->
+    lines.eachWithIndex { line, idx ->
+        if (idx <= header_idx || !line.trim()) {
+            return
+        }
         def cols = line.split('\t', -1)
         if (cols.size() <= Math.max(start_idx, end_idx)) {
             return
@@ -287,7 +291,7 @@ def lociCodonSpanErrors(loci_path) {
         if (span != 3) {
             def label = (gene_idx >= 0 && aa_idx >= 0 && cols.size() > Math.max(gene_idx, aa_idx))
                 ? "${cols[gene_idx].trim()}:${cols[aa_idx].trim()}"
-                : "row ${row_idx + 2}"
+                : "row ${idx + 1}"
             errors.add("Locus ${label} in '${loci_path}' must span 3 bases (end - start == 3); end - start = ${span}.")
         }
     }
