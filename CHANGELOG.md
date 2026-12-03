@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pin [PGEcore](https://github.com/PlasmoGenEpi/PGEcore) to 0.2.0 (`bioconda::r-pgecore=0.2.0`) in every local module environment
 - Default `--fem_seed` to 1 so FreqEstimationModel runs are reproducible. PGEcore 0.2.0 draws a random seed when `--seed` is omitted
 - Publish `fem/<prefix>.convergence_summary.tsv` when `--mlaf_method FEM` is run. The file records the seed used and run-level convergence diagnostics
-- Concatenate per-population summaries when a count column is numeric in one file and empty in another
+- Concatenate per-population summaries as text, so an empty population, a leading zero in a population code or sequence, or an extra column does not change type before the tables are bound
 - Strip a trailing carriage return from population names read out of the population index lookup
 - Require the PGEcore 0.2.0 input columns at parameter validation: loci of interest need `aa_position` and a 3-base span (`end - start == 3`); allele tables need a header with `specimen_name`, `target_name`, `seq`, and `reads` (rows are not validated at startup); panel BEDs need `length`; loci groups are validated for `group_id`, `gene_id`, and `aa_position`
 
