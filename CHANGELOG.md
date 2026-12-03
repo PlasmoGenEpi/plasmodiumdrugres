@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bump `pmotools` from 1.1.0 to 1.2.1 for the PMO extraction modules
 - Pin [PGEcore](https://github.com/PlasmoGenEpi/PGEcore) to 0.2.0 (`bioconda::r-pgecore=0.2.0`) in every local module environment
+- Omit `gene` from `amino_acid_calls.tsv.gz` and `collapsed_amino_acid_calls.tsv.gz` unless the run passes `--translate_loci_extra_args '--extra_loci_columns gene'`. PGEcore 0.2.0 only copies extra loci-BED columns when asked; `gene_id` and `aa_position` are always kept
 - Default `--fem_seed` to 1 so FreqEstimationModel runs are reproducible. PGEcore 0.2.0 draws a random seed when `--seed` is omitted
 - Publish `fem/<prefix>.convergence_summary.tsv` when `--mlaf_method FEM` is run. The file records the seed used and run-level convergence diagnostics
 - Concatenate per-population summaries as text, so an empty population, a leading zero in a population code or sequence, or an extra column does not change type before the tables are bound
