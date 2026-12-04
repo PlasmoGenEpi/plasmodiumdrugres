@@ -232,7 +232,9 @@ workflow PIPELINE_COMPLETION {
 def alleleTableHeaderErrors(table_path) {
     def errors = []
     def header_line = null
-    new File(file(table_path).toString()).withReader { reader ->
+    // file() resolves remote inputs. A java.io.File of the path string does not,
+    // so the test-data URL was opened as a local path and the pipeline test failed.
+    file(table_path).withReader { reader ->
         def pending = reader.readLine()
         // Skip a short run of leading blank lines without a while loop.
         // Nextflow lint rejects while in pipeline scripts.
