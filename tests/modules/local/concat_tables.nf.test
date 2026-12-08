@@ -142,4 +142,25 @@ nextflow_process {
 
     }
 
+    test("Should use gene_id when a gene cell is blank") {
+
+        when {
+            process {
+                """
+                input[0] = file("${moduleTestDir}/fixtures/sl_blank_gene.tsv", checkIfExists: true)
+                input[1] = file("${moduleTestDir}/fixtures/ml_blank_gene.tsv", checkIfExists: true)
+                input[2] = []
+                input[3] = file("${moduleTestDir}/fixtures/loci_blank_gene.bed", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert path(process.out.sl_summary.get(0)).text == "population\tvariant\tgene\tprev\tsample_count\tsample_total\tfreq\npop1\tPF3D7_0417200.1:51:I\tdhfr-ts\t1\t10\t10\t0.9\npop1\tPF3D7_0523000.1:86:Y\tPF3D7_0523000.1\t0.1\t1\t10\t0.1\npop1\tPF3D7_0709000.1:76:T\tcrt\t0.2\t2\t10\t0.2\npop1\tPF3D7_0810800.1:437:G\tPF3D7_0810800.1\t0.5\t5\t10\t0.5\n"
+            assert path(process.out.ml_summary.get(0)).text == "population\tgroup_id\tvariant\tgene\tprev\tsample_count\tsample_total\tfreq\npop1\tmixed\tPF3D7_0417200.1:51:I;PF3D7_0810800.1:437:G\tdhfr-ts;PF3D7_0810800.1\t0.4\t4\t10\t0.4\n"
+        }
+
+    }
+
 }

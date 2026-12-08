@@ -14,7 +14,7 @@ opts <- list(
     c("--loci-of-interest"),
     type = "character",
     default = NULL,
-    help = "Loci of interest table. When it has a gene column, that name is added to the summary tables."
+    help = "Loci of interest table. When it has a gene column, that name is added to the summary tables. A blank gene cell uses gene_id."
   ),
   make_option(c("--sl-out"), type = "character", default = "sl_summary.tsv"),
   make_option(c("--ml-out"), type = "character", default = "ml_summary.tsv"),
@@ -77,6 +77,7 @@ empty_ml_summary <- function(include_gene = FALSE) {
 }
 
 # Named vector of gene_id -> gene, or NULL when the loci table has no gene column.
+# A blank gene cell uses gene_id. A short name on any other row of that gene_id wins.
 read_gene_lookup <- function(path) {
   if (is.null(path) || is.na(path) || !nzchar(path)) {
     return(NULL)
@@ -96,14 +97,17 @@ read_gene_lookup <- function(path) {
       gene_id = trimws(as.character(.data$gene_id)),
       gene = trimws(as.character(.data$gene))
     ) %>%
+    mutate(
+      gene = if_else(is.na(.data$gene) | !nzchar(.data$gene), NA_character_, .data$gene)
+    ) %>%
     distinct()
   if (any(is.na(lookup$gene_id) | !nzchar(lookup$gene_id))) {
     stop("Loci of interest gene_id column contains missing values")
   }
-  if (any(is.na(lookup$gene) | !nzchar(lookup$gene))) {
-    stop("Loci of interest gene column contains missing values")
-  }
-  conflicts <- lookup %>%
+  named <- lookup %>%
+    filter(!is.na(.data$gene)) %>%
+    distinct(.data$gene_id, .data$gene)
+  conflicts <- named %>%
     count(.data$gene_id) %>%
     filter(.data$n > 1)
   if (nrow(conflicts) > 0) {
@@ -112,7 +116,13 @@ read_gene_lookup <- function(path) {
       paste(conflicts$gene_id, collapse = ", ")
     )
   }
-  stats::setNames(lookup$gene, lookup$gene_id)
+  # One name per gene_id. Rows with no short name fall back to gene_id.
+  fallback <- lookup %>%
+    distinct(.data$gene_id) %>%
+    anti_join(named, by = "gene_id") %>%
+    mutate(gene = .data$gene_id)
+  resolved <- bind_rows(named, fallback)
+  stats::setNames(resolved$gene, resolved$gene_id)
 }
 
 # One short gene name per variant-string gene block, in that same order.
