@@ -1,8 +1,9 @@
 # Data helpers for the pipeline HTML report.
 # Read summary tables, turn variant strings into locus and haplotype labels,
 # and page populations for the figures.
-# Locus labels are gene:aa_position from the loci-of-interest BED (via coverage / AA call tables),
-# not the BED name column. Example: dhfr-ts:51.
+# Locus labels are gene:aa_position. A gene column on sl_summary or ml_summary is used
+# when present. Otherwise the name comes from the coverage or amino-acid call tables.
+# Example: dhfr-ts:51.
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -104,6 +105,65 @@ collect_gene_lookup <- function(aa_calls = tibble(), coverage = tibble()) {
     summarise(
       gene = {
         x <- .data$gene[!is.na(.data$gene)]
+        if (length(x)) x[[1]] else NA_character_
+      },
+      .groups = "drop"
+    )
+}
+
+# One short name per gene_id from a summary gene column.
+# That column lists one name per ';'-separated variant block, in the same order.
+# A row is skipped when the two sides do not have the same number of blocks.
+gene_lookup_from_summary <- function(variant, gene) {
+  variant <- as.character(variant)
+  gene <- as.character(gene)
+  rows <- lapply(seq_along(variant), function(i) {
+    if (missing_chr(variant[i]) || missing_chr(gene[i])) {
+      return(NULL)
+    }
+    parts <- strsplit(variant[i], ";", fixed = TRUE)[[1]]
+    names <- trimws(strsplit(gene[i], ";", fixed = TRUE)[[1]])
+    if (length(parts) != length(names)) {
+      return(NULL)
+    }
+    tibble(
+      gene_id = sub(":.*$", "", parts),
+      gene = names
+    )
+  })
+  rows <- Filter(Negate(is.null), rows)
+  if (length(rows) == 0) {
+    return(tibble(gene_id = character(), gene = character()))
+  }
+  bind_rows(rows) %>%
+    filter(!missing_chr(.data$gene_id), !missing_chr(.data$gene)) %>%
+    group_by(.data$gene_id) %>%
+    summarise(
+      gene = {
+        x <- unique(.data$gene)
+        short <- x[!x %in% unique(.data$gene_id)]
+        if (length(short)) short[[1]] else x[[1]]
+      },
+      .groups = "drop"
+    )
+}
+
+# Summary names win. Amino-acid calls and coverage fill gene_ids the summary did not name.
+gene_lookup_for_summary <- function(summary_df, aa_calls = tibble(), coverage = tibble()) {
+  from_summary <- if (all(c("gene", "variant") %in% names(summary_df))) {
+    gene_lookup_from_summary(summary_df$variant, summary_df$gene)
+  } else {
+    tibble(gene_id = character(), gene = character())
+  }
+  stacked <- bind_rows(from_summary, collect_gene_lookup(aa_calls, coverage))
+  if (nrow(stacked) == 0) {
+    return(tibble(gene_id = character(), gene = character()))
+  }
+  stacked %>%
+    group_by(.data$gene_id) %>%
+    summarise(
+      gene = {
+        x <- .data$gene[!missing_chr(.data$gene)]
         if (length(x)) x[[1]] else NA_character_
       },
       .groups = "drop"

@@ -511,15 +511,25 @@ prep_sl_plot_df <- function(sl_summary, aa_calls = tibble(), coverage = tibble()
     return(tibble())
   }
   parsed <- parse_sl_variant(sl_summary$variant)
-  gene_lookup <- collect_gene_lookup(aa_calls, coverage)
   out <- bind_cols(sl_summary, parsed %>% select(-"variant")) %>%
     mutate(
       gene_id = as.character(.data$gene_id),
       aa_position = as.character(.data$aa_position)
-    ) %>%
-    left_join(gene_lookup, by = "gene_id")
+    )
+  # sl_summary already has gene when the loci BED does. Joining the lookup
+  # would rename both copies to gene.x and gene.y, and the label would be blank.
+  if (!"gene" %in% names(sl_summary)) {
+    out <- out %>%
+      left_join(collect_gene_lookup(aa_calls, coverage), by = "gene_id")
+  }
   if (!"gene" %in% names(out)) {
     out$gene <- NA_character_
+  } else {
+    out$gene <- as.character(out$gene)
+    if (any(missing_chr(out$gene))) {
+      filled <- gene_name_for_id(out$gene_id, collect_gene_lookup(aa_calls, coverage))
+      out$gene <- ifelse(missing_chr(out$gene), filled, out$gene)
+    }
   }
   out %>%
     mutate(
@@ -611,7 +621,7 @@ prep_haplotype_plot_df <- function(ml_summary, aa_calls = tibble(), coverage = t
   if (nrow(df) == 0) {
     return(tibble())
   }
-  gene_lookup <- collect_gene_lookup(aa_calls, coverage)
+  gene_lookup <- gene_lookup_for_summary(df, aa_calls, coverage)
   rank_col <- if ("freq" %in% names(df) && any(!is.na(df$freq))) "freq" else value_col
   ranked <- df %>%
     group_by(.data$group_id, .data$variant) %>%
