@@ -208,7 +208,7 @@
                 "translated_loci/loci_of_interest_for_target_for_microhap.tsv.gz"
             ],
             [
-                "ml_summary.tsv:md5,1a6cf99789c2f02e61d1ae0daa1fd990",
+                "ml_summary.tsv:md5,1669c304bc5778893906f51029e8088e",
                 "raw_ml_summary.tsv:md5,ea0ce863ea38ad92cbddd24213e31bcd",
                 "raw_sl_from_ml_summary.tsv:md5,23c0eed177cbc5c95635e3c091f586cd",
                 "raw_sl_summary.tsv:md5,e8d84d3a16ffc5c538951c133faba0fa",
