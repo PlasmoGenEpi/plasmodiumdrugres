@@ -30,6 +30,8 @@ knitr::opts_chunk$set(
   fig.width = 9,
   fig.height = 5
 )
+source("report_data.R")
+source("report_figure.R")
 source("report_plots.R")
 
 sl_summary <- read_tsv_if_exists(params[["sl_summary"]])
