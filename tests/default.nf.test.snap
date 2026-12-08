@@ -47,11 +47,11 @@
                 "translated_loci/loci_of_interest_for_target_for_microhap.tsv.gz"
             ],
             [
-                "ml_summary.tsv:md5,e8a94f69c5128f3f2eb73cdadbf003a3",
+                "ml_summary.tsv:md5,755c91de6caf0b23caaa18e58bca039c",
                 "raw_ml_summary.tsv:md5,e8a94f69c5128f3f2eb73cdadbf003a3",
                 "raw_sl_from_ml_summary.tsv:md5,cb25beedf82b44348008d8e5621655ef",
                 "raw_sl_summary.tsv:md5,e8d84d3a16ffc5c538951c133faba0fa",
-                "sl_summary.tsv:md5,e8d84d3a16ffc5c538951c133faba0fa",
+                "sl_summary.tsv:md5,0d02321ad144ed49e17071090d333775",
                 "amino_acid_calls.tsv.gz:md5,8ceb411243ca723b50789091364a2806",
                 "collapsed_amino_acid_calls.tsv.gz:md5,771133359e53642c4ff83af6ecdb6572",
                 "loci_covered_by_target_samples_info.tsv:md5,1b2c20818014cb785d013fc21ff46346",
@@ -139,11 +139,11 @@
                 "translated_loci/loci_of_interest_for_target_for_microhap.tsv.gz"
             ],
             [
-                "ml_summary.tsv:md5,d9f87d213f0e5169dae8efa0c9c228ae",
+                "ml_summary.tsv:md5,8612157b14111ddf0b731739adf694d7",
                 "raw_ml_summary.tsv:md5,0372d2b48c64a7ba536996ab9e82c9bb",
                 "raw_sl_from_ml_summary.tsv:md5,27bde68bed23b82898bcf8eb6448115b",
                 "raw_sl_summary.tsv:md5,c1c5d191b2613104abc2e3ef6221b9bb",
-                "sl_summary.tsv:md5,c1c5d191b2613104abc2e3ef6221b9bb",
+                "sl_summary.tsv:md5,4f5f177a5f5d3af1d31e777d750be1ce",
                 "amino_acid_calls.tsv.gz:md5,74d8c74997a24bc46d7c0d412194b80b",
                 "collapsed_amino_acid_calls.tsv.gz:md5,6d509ab67e59ecb7c356d8feaa78c516",
                 "loci_covered_by_target_samples_info.tsv:md5,1b2c20818014cb785d013fc21ff46346",
@@ -208,11 +208,11 @@
                 "translated_loci/loci_of_interest_for_target_for_microhap.tsv.gz"
             ],
             [
-                "ml_summary.tsv:md5,2de04f6cebb736708316405d23fb191c",
+                "ml_summary.tsv:md5,1669c304bc5778893906f51029e8088e",
                 "raw_ml_summary.tsv:md5,ea0ce863ea38ad92cbddd24213e31bcd",
                 "raw_sl_from_ml_summary.tsv:md5,23c0eed177cbc5c95635e3c091f586cd",
                 "raw_sl_summary.tsv:md5,e8d84d3a16ffc5c538951c133faba0fa",
-                "sl_summary.tsv:md5,e8d84d3a16ffc5c538951c133faba0fa",
+                "sl_summary.tsv:md5,0d02321ad144ed49e17071090d333775",
                 "amino_acid_calls.tsv.gz:md5,8ceb411243ca723b50789091364a2806",
                 "collapsed_amino_acid_calls.tsv.gz:md5,771133359e53642c4ff83af6ecdb6572",
                 "loci_covered_by_target_samples_info.tsv:md5,1b2c20818014cb785d013fc21ff46346",

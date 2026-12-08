@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## v1.1.0dev - [unreleased]
 
+### `Added`
+
+- When `--loci_of_interest_bed` includes a `gene` column, `sl_summary.tsv` and `ml_summary.tsv` include it after `variant`. Multi-locus values list one gene name per variant-string gene block, separated by `;`, in that same order. A blank `gene` cell uses that row's `gene_id`. If the same `gene_id` has a short name on another row, that name is used. Two different short names for one `gene_id` still stop the run.
+
 ### `Changed`
 
 - Bump `pmotools` from 1.1.0 to 1.2.1 for the PMO extraction modules
