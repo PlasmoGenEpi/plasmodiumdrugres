@@ -1,0 +1,70 @@
+name: estimate_multilocus_prevfreq_naive
+description: Naive multilocus prevalence and frequency estimation
+keywords:
+  - multilocus
+  - mlaf
+  - naive
+  - prevalence
+tools:
+  - estimate_multilocus_prevfreq_naive:
+      description: |
+        PGEcore R script for naive multilocus allele frequency / prevalence.
+      homepage: https://github.com/PlasmoGenEpi/plasmodiumdrugres
+      documentation: https://plasmogenepi.github.io/PGEcore/reference/multilocus_prevfreq_naive.html
+      licence: ["MIT"]
+input:
+  - aa_calls:
+      type: file
+      description: Amino acid call table (TSV)
+      pattern: "*"
+  - loci_groups:
+      type: file
+      description: Loci group definition table (TSV)
+      pattern: "*"
+  - method:
+      type: string
+      description: Estimation method (e.g. read_count_prop or presence_absence)
+output:
+  - mlaf:
+      - "${aa_calls.getBaseName(3)}.aa_mlaf.tsv":
+          type: file
+          description: Naive multilocus allele frequency table
+          pattern: "${aa_calls.getBaseName(3)}.aa_mlaf.tsv"
+  - slaf_from_mlaf:
+      - "${aa_calls.getBaseName(3)}.aa_sl_from_ml.tsv":
+          type: file
+          description: Single-locus frequencies derived from the MLAF table
+          pattern: "${aa_calls.getBaseName(3)}.aa_sl_from_ml.tsv"
+  - versions:
+      - versions.yml:
+          type: file
+          description: Software versions
+          pattern: versions.yml
+authors:
+  - "@PlasmoGenEpi"
+maintainers:
+  - "@PlasmoGenEpi"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/pgecore:7027edf49864476b
+      build_id: bd-7027edf49864476b_1
+      scan_id: sc-029e5e0e321ed6bf_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/pgecore:5c538843c5f3419b
+      build_id: bd-5c538843c5f3419b_1
+      scan_id: sc-061dd607bd3df836_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pgecore:b7c0dcd8e3fe05f5
+      build_id: bd-b7c0dcd8e3fe05f5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8b/8bb7bd8a2b78f4d460b00f1df86ec9e05e68ae1cfb2132665575995df5404ce1/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/pgecore:4555308b6dd7e0a6
+      build_id: bd-4555308b6dd7e0a6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/67/672476ade5b26fbb1d8b5dbb97453a0f48d59cf3c91272264dc34b9c7da5b3e7/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/estimate_multilocus_prevfreq_naive/.conda-lock/linux_amd64-bd-7027edf49864476b_1.txt
+    linux/arm64:
+      lock_file: modules/local/estimate_multilocus_prevfreq_naive/.conda-lock/linux_arm64-bd-5c538843c5f3419b_1.txt

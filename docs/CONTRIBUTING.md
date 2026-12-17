@@ -106,9 +106,9 @@ These tests are run with the latest available version of Nextflow and the minimu
 > [!WARNING]
 > Only in the unlikely event of a release that contains a critical bug.
 
-- [ ] Create a new branch `patch` on your fork based on `upstream/main` or `upstream/master`.
+- [ ] Create a new branch `patch` on your fork based on `upstream/main`.
 - [ ] Fix the bug and use nf-core/tools to bump the version to the next semantic version, for example, `1.2.3` → `1.2.4`.
-- [ ] Open a Pull Request from `patch` directly to `main`/`master` with the changes.
+- [ ] Open a Pull Request from `patch` directly to `main` with the changes.
 
 ### Pipeline contribution conventions
 
@@ -121,7 +121,7 @@ Please also refer to the [pipeline-specific contribution guidelines](#pipeline-s
 
 - [ ] Define the corresponding [input channel](#channel-naming-schemes) into your new process from the expected previous process channel.
 - [ ] Install a module with nf-core/tools, or write a local module (see [default processes resource requirements](#default-processes-resource-requirements)), and add it to the target `<workflow>.nf`.
-- [ ] Define the output channel if needed. Mix the version output channel into `ch_versions` and relevant files into `ch_multiqc`.
+- [ ] Define the output channel if needed. Mix the version output channel into `ch_versions`.
 - [ ] Add new or updated parameters to `nextflow.config` with a [default value](#default-parameter-values).
 - [ ] Add new or updated parameters and relevant help text to `nextflow_schema.json` with [nf-core/tools](#default-parameter-values).
 - [ ] Add validation for relevant parameters to the pipeline utilisation section of `utils_nfcore_\_pipeline/main.nf` subworkflow.
@@ -130,9 +130,7 @@ Please also refer to the [pipeline-specific contribution guidelines](#pipeline-s
 - [ ] Update `usage.md`, `output.md`, and `citation.md` as appropriate.
 - [ ] [Lint](#lint-tests) the code with nf-core/tools.
 - [ ] Update any diagrams or pipeline images as necessary.
-- [ ] Update MultiQC config `assets/multiqc_config.yml` so relevant suffixes, file name cleanup, and module plots are in the appropriate order.
-- [ ] If applicable, create a [MultiQC](https://seqera.io/multiqc/) module.
-- [ ] Add a description of the output files and, if relevant, images from the MultiQC report to `docs/output.md`.
+- [ ] Add a description of the output files to `docs/output.md`.
 
 To update the minimum required Nextflow version, see the [Nextflow version bumping](#nextflow-version-bumping) section below. For more information about pipeline contributions, see [pipeline-specific contribution guidelines](#pipeline-specific-contribution-guidelines).
 
@@ -181,5 +179,3 @@ nf-core pipelines bump-version --nextflow . <min_nf_version>
 If you update images or graphics, follow the nf-core [style guidelines](https://nf-co.re/docs/community/brand/workflow-schematics).
 
 ## Pipeline specific contribution guidelines
-
-<!-- TODO nf-core: Add any pipeline specific contribution guidelines here, such as coding styles, procedures, checklists etc. -->

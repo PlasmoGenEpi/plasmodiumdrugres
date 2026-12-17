@@ -1,0 +1,57 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/nf-core/plasmodiumdrugres/main/assets/schema_panel_info_bed.json",
+    "title": "nf-core/plasmodiumdrugres pipeline - params.panel_info_bed schema",
+    "description": "Panel BED for params.panel_info_bed. Required columns: #chrom, start, end, target_name, length, strand, ref_seq.",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "#chrom": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "Chromosome that is targeted.",
+                "meta": ["id"]
+            },
+            "start": {
+                "type": "integer",
+                "errorMessage": "Zero-based start coordinate of target.",
+                "meta": ["id"]
+            },
+            "end": {
+                "type": "integer",
+                "errorMessage": "Zero-based end coordinate of target",
+                "meta": ["id"]
+            },
+            "target_name": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "Identifier for the target. Required, and cannot contain spaces.",
+                "meta": ["id"]
+            },
+            "length": {
+                "type": "integer",
+                "errorMessage": "Length of the target in base pairs. Required.",
+                "meta": ["id"]
+            },
+            "strand": {
+                "type": "string",
+                "pattern": "^[+-]$",
+                "errorMessage": "Strand of the target of interest.",
+                "meta": ["id"]
+            },
+            "extra_info": {
+                "type": "string",
+                "errorMessage": "Extra information about target, but is optional.",
+                "meta": ["id"]
+            },
+            "ref_seq": {
+                "type": "string",
+                "errorMessage": "Reference sequence for the target is required and must only contain A, T, C and G.",
+                "pattern": "^[ATCG]+$",
+                "meta": ["id"]
+            }
+        },
+        "required": ["#chrom", "start", "end", "target_name", "length", "strand", "ref_seq"]
+    }
+}

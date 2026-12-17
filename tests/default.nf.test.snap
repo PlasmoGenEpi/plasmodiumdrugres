@@ -1,0 +1,228 @@
+{
+    "-profile test without loci_groups": {
+        "content": [
+            {
+                "CONCAT_TABLES": {
+                    "r-base": "4.4.3",
+                    "r-dplyr": "1.2.1",
+                    "r-readr": "2.2.0",
+                    "r-optparse": "1.8.2"
+                },
+                "ESTIMATE_ALLELE_FREQUENCY_NAIVE": {
+                    "r-base": "4.5.3",
+                    "r-pgecore": "0.2.0"
+                },
+                "ESTIMATE_ALLELE_PREVALENCE_NAIVE": {
+                    "r-base": "4.5.3",
+                    "r-pgecore": "0.2.0"
+                },
+                "MERGE_TABLES": {
+                    "r-base": "4.4.3",
+                    "r-dplyr": "1.2.1",
+                    "r-readr": "2.2.0",
+                    "r-optparse": "1.8.2"
+                },
+                "TRANSLATE_LOCI_OF_INTEREST": {
+                    "r-base": "4.5.3",
+                    "r-pgecore": "0.2.0",
+                    "bioconductor-biostrings": "2.78.0",
+                    "bioconductor-pwalign": "1.6.0"
+                },
+                "Workflow": {
+                    "nf-core/plasmodiumdrugres": "v1.1.0dev"
+                }
+            },
+            [
+                "ml_summary.tsv",
+                "pipeline_info",
+                "raw_summaries",
+                "raw_summaries/raw_ml_summary.tsv",
+                "raw_summaries/raw_sl_from_ml_summary.tsv",
+                "raw_summaries/raw_sl_summary.tsv",
+                "sl_summary.tsv",
+                "translated_loci",
+                "translated_loci/amino_acid_calls.tsv.gz",
+                "translated_loci/collapsed_amino_acid_calls.tsv.gz",
+                "translated_loci/loci_covered_by_target_samples_info.tsv",
+                "translated_loci/loci_of_interest_for_target_for_microhap.tsv.gz"
+            ],
+            [
+                "ml_summary.tsv:md5,755c91de6caf0b23caaa18e58bca039c",
+                "raw_ml_summary.tsv:md5,e8a94f69c5128f3f2eb73cdadbf003a3",
+                "raw_sl_from_ml_summary.tsv:md5,cb25beedf82b44348008d8e5621655ef",
+                "raw_sl_summary.tsv:md5,e8d84d3a16ffc5c538951c133faba0fa",
+                "sl_summary.tsv:md5,0d02321ad144ed49e17071090d333775",
+                "amino_acid_calls.tsv.gz:md5,8ceb411243ca723b50789091364a2806",
+                "collapsed_amino_acid_calls.tsv.gz:md5,771133359e53642c4ff83af6ecdb6572",
+                "loci_covered_by_target_samples_info.tsv:md5,1b2c20818014cb785d013fc21ff46346",
+                "loci_of_interest_for_target_for_microhap.tsv.gz:md5,9edf5e426dffd32eb3acbd6d7394671b"
+            ]
+        ],
+        "timestamp": "2026-10-28T10:47:40.843068",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    },
+    "-profile test_pmo": {
+        "content": [
+            {
+                "CONCAT_TABLES": {
+                    "r-base": "4.4.3",
+                    "r-dplyr": "1.2.1",
+                    "r-readr": "2.2.0",
+                    "r-optparse": "1.8.2"
+                },
+                "ESTIMATE_ALLELE_FREQUENCY_NAIVE": {
+                    "r-base": "4.5.3",
+                    "r-pgecore": "0.2.0"
+                },
+                "ESTIMATE_ALLELE_PREVALENCE_NAIVE": {
+                    "r-base": "4.5.3",
+                    "r-pgecore": "0.2.0"
+                },
+                "ESTIMATE_ML_PREVFREQ_NAIVE": {
+                    "r-base": "4.5.3",
+                    "r-pgecore": "0.2.0"
+                },
+                "EXTRACT_ALLELE_TABLE": {
+                    "pmotools-python": "1.2.1"
+                },
+                "EXTRACT_PANEL_INFO_TO_BED": {
+                    "pmotools-python": "1.2.1"
+                },
+                "EXTRACT_POPULATION_MAP_FROM_PMO": {
+                    "pmotools-python": "1.2.1"
+                },
+                "INDEX_POPULATION_ASSIGNMENT": {
+                    "r-base": "4.4.3",
+                    "r-dplyr": "1.2.1",
+                    "r-readr": "2.2.0",
+                    "r-tibble": "3.3.1",
+                    "r-optparse": "1.8.2"
+                },
+                "MERGE_TABLES": {
+                    "r-base": "4.4.3",
+                    "r-dplyr": "1.2.1",
+                    "r-readr": "2.2.0",
+                    "r-optparse": "1.8.2"
+                },
+                "SPLIT_AA_TABLE_BY_POP": {
+                    "r-base": "4.4.3",
+                    "r-dplyr": "1.2.1",
+                    "r-readr": "2.2.0",
+                    "r-tibble": "3.3.1",
+                    "r-optparse": "1.8.2"
+                },
+                "TRANSLATE_LOCI_OF_INTEREST": {
+                    "r-base": "4.5.3",
+                    "r-pgecore": "0.2.0",
+                    "bioconductor-biostrings": "2.78.0",
+                    "bioconductor-pwalign": "1.6.0"
+                },
+                "Workflow": {
+                    "nf-core/plasmodiumdrugres": "v1.1.0dev"
+                }
+            },
+            [
+                "ml_summary.tsv",
+                "pipeline_info",
+                "raw_summaries",
+                "raw_summaries/raw_ml_summary.tsv",
+                "raw_summaries/raw_sl_from_ml_summary.tsv",
+                "raw_summaries/raw_sl_summary.tsv",
+                "sl_summary.tsv",
+                "translated_loci",
+                "translated_loci/amino_acid_calls.tsv.gz",
+                "translated_loci/collapsed_amino_acid_calls.tsv.gz",
+                "translated_loci/loci_covered_by_target_samples_info.tsv",
+                "translated_loci/loci_of_interest_for_target_for_microhap.tsv.gz"
+            ],
+            [
+                "ml_summary.tsv:md5,8612157b14111ddf0b731739adf694d7",
+                "raw_ml_summary.tsv:md5,0372d2b48c64a7ba536996ab9e82c9bb",
+                "raw_sl_from_ml_summary.tsv:md5,27bde68bed23b82898bcf8eb6448115b",
+                "raw_sl_summary.tsv:md5,c1c5d191b2613104abc2e3ef6221b9bb",
+                "sl_summary.tsv:md5,4f5f177a5f5d3af1d31e777d750be1ce",
+                "amino_acid_calls.tsv.gz:md5,74d8c74997a24bc46d7c0d412194b80b",
+                "collapsed_amino_acid_calls.tsv.gz:md5,6d509ab67e59ecb7c356d8feaa78c516",
+                "loci_covered_by_target_samples_info.tsv:md5,1b2c20818014cb785d013fc21ff46346",
+                "loci_of_interest_for_target_for_microhap.tsv.gz:md5,9edf5e426dffd32eb3acbd6d7394671b"
+            ]
+        ],
+        "timestamp": "2026-10-28T10:52:10.558053",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    },
+    "-profile test": {
+        "content": [
+            {
+                "CONCAT_TABLES": {
+                    "r-base": "4.4.3",
+                    "r-dplyr": "1.2.1",
+                    "r-readr": "2.2.0",
+                    "r-optparse": "1.8.2"
+                },
+                "ESTIMATE_ALLELE_FREQUENCY_NAIVE": {
+                    "r-base": "4.5.3",
+                    "r-pgecore": "0.2.0"
+                },
+                "ESTIMATE_ALLELE_PREVALENCE_NAIVE": {
+                    "r-base": "4.5.3",
+                    "r-pgecore": "0.2.0"
+                },
+                "ESTIMATE_ML_PREVFREQ_NAIVE": {
+                    "r-base": "4.5.3",
+                    "r-pgecore": "0.2.0"
+                },
+                "MERGE_TABLES": {
+                    "r-base": "4.4.3",
+                    "r-dplyr": "1.2.1",
+                    "r-readr": "2.2.0",
+                    "r-optparse": "1.8.2"
+                },
+                "TRANSLATE_LOCI_OF_INTEREST": {
+                    "r-base": "4.5.3",
+                    "r-pgecore": "0.2.0",
+                    "bioconductor-biostrings": "2.78.0",
+                    "bioconductor-pwalign": "1.6.0"
+                },
+                "Workflow": {
+                    "nf-core/plasmodiumdrugres": "v1.1.0dev"
+                }
+            },
+            [
+                "ml_summary.tsv",
+                "pipeline_info",
+                "raw_summaries",
+                "raw_summaries/raw_ml_summary.tsv",
+                "raw_summaries/raw_sl_from_ml_summary.tsv",
+                "raw_summaries/raw_sl_summary.tsv",
+                "sl_summary.tsv",
+                "translated_loci",
+                "translated_loci/amino_acid_calls.tsv.gz",
+                "translated_loci/collapsed_amino_acid_calls.tsv.gz",
+                "translated_loci/loci_covered_by_target_samples_info.tsv",
+                "translated_loci/loci_of_interest_for_target_for_microhap.tsv.gz"
+            ],
+            [
+                "ml_summary.tsv:md5,1669c304bc5778893906f51029e8088e",
+                "raw_ml_summary.tsv:md5,ea0ce863ea38ad92cbddd24213e31bcd",
+                "raw_sl_from_ml_summary.tsv:md5,23c0eed177cbc5c95635e3c091f586cd",
+                "raw_sl_summary.tsv:md5,e8d84d3a16ffc5c538951c133faba0fa",
+                "sl_summary.tsv:md5,0d02321ad144ed49e17071090d333775",
+                "amino_acid_calls.tsv.gz:md5,8ceb411243ca723b50789091364a2806",
+                "collapsed_amino_acid_calls.tsv.gz:md5,771133359e53642c4ff83af6ecdb6572",
+                "loci_covered_by_target_samples_info.tsv:md5,1b2c20818014cb785d013fc21ff46346",
+                "loci_of_interest_for_target_for_microhap.tsv.gz:md5,9edf5e426dffd32eb3acbd6d7394671b"
+            ]
+        ],
+        "timestamp": "2026-10-28T10:46:41.769629",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    }
+}

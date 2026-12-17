@@ -1,0 +1,32 @@
+nextflow_process {
+
+    name "Test Process MLBM_WRAPPER"
+    script "modules/local/mlbm_wrapper/main.nf"
+    process "MLBM_WRAPPER"
+
+    test("Test for failures and output file checksums") {
+
+        when {
+            process {
+                """
+                input[0] = file(params.pipelines_testdata_base_path + 'testdata/amino_acid_calls.tsv', checkIfExists: true)
+                input[1] = file(params.pipelines_testdata_base_path + 'testdata/loci_groups.tsv', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert process.out.mlaf != null
+            // unpack tuple output
+            def (pop, outFile) = process.out.mlaf.get(0)
+
+            assert pop == 'amino_acid_calls'
+
+            // output md5 check
+            assert path(outFile).md5 == "ae1322b7fb6d48bb428247d47d47541a"
+        }
+
+    }
+
+}

@@ -1,0 +1,62 @@
+name: add_ref_seqs_with_targeted_ref_fasta
+description: Add reference sequences to a panel BED using a targeted/reference FASTA
+keywords:
+  - reference
+  - bed
+  - fasta
+  - biostrings
+tools:
+  - add_ref_seqs_with_targeted_ref_fasta:
+      description: |
+        PGEcore R script that matches target IDs to sequences in a targeted FASTA.
+      homepage: https://github.com/PlasmoGenEpi/plasmodiumdrugres
+      documentation: https://plasmogenepi.github.io/PGEcore/reference/add_ref_seqs_with_targeted_ref_fasta.html
+      licence: ["MIT"]
+input:
+  - ref_bed:
+      type: file
+      description: Panel BED without sequences
+      pattern: "*"
+  - fasta:
+      type: file
+      description: Targeted reference FASTA
+      pattern: "*"
+output:
+  - ref_bed_with_seqs:
+      - ref_bed_with_seqs.bed:
+          type: file
+          description: BED with reference sequence column
+          pattern: ref_bed_with_seqs.bed
+  - versions:
+      - versions.yml:
+          type: file
+          description: Software versions
+          pattern: versions.yml
+authors:
+  - "@PlasmoGenEpi"
+maintainers:
+  - "@PlasmoGenEpi"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/add_ref_seqs_biostrings:d01d72c23bec9e6c
+      build_id: bd-d01d72c23bec9e6c_1
+      scan_id: sc-dfc5946c9f0839bc_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/add_ref_seqs_biostrings:8a1c5ebd085b6dd8
+      build_id: bd-8a1c5ebd085b6dd8_1
+      scan_id: sc-54a6e9b5ce2f9878_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/add_ref_seqs_biostrings:44dada61c083b8ca
+      build_id: bd-44dada61c083b8ca_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/23/235feee891e603259b7567113cccf878a64af4a645f7df5437538c6850cc8095/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/add_ref_seqs_biostrings:a6a2254b774cba82
+      build_id: bd-a6a2254b774cba82_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/57/578afea58d7b0821f9c0cdfe8a27b796e746783dfc276559a752fd1dff093ffd/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/add_ref_seqs_with_targeted_ref_fasta/.conda-lock/linux_amd64-bd-d01d72c23bec9e6c_1.txt
+    linux/arm64:
+      lock_file: modules/local/add_ref_seqs_with_targeted_ref_fasta/.conda-lock/linux_arm64-bd-8a1c5ebd085b6dd8_1.txt

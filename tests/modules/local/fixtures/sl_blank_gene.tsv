@@ -1,0 +1,5 @@
+population	variant	prev	sample_count	sample_total	freq
+pop1	PF3D7_0417200.1:51:I	1	10	10	0.9
+pop1	PF3D7_0523000.1:86:Y	0.1	1	10	0.1
+pop1	PF3D7_0709000.1:76:T	0.2	2	10	0.2
+pop1	PF3D7_0810800.1:437:G	0.5	5	10	0.5

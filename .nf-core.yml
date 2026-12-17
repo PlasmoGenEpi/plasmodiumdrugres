@@ -11,8 +11,7 @@ nf_core_version: 4.2.2
 repository_type: pipeline
 template:
   author: PlasmoGenEpi
-  description: This pipeline takes PMO format and provides key metrics on supplied
-    markers applicable to drug resistance
+  description: This pipeline takes PMO format and provides key metrics on supplied markers applicable to drug resistance
   force: false
   is_nfcore: true
   name: plasmodiumdrugres

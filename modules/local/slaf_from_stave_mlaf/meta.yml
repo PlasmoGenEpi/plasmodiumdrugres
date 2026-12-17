@@ -1,0 +1,61 @@
+name: slaf_from_stave_mlaf
+description: Derive single-locus allele frequencies from stave MLAF tables
+keywords:
+  - slaf
+  - mlaf
+  - stave
+  - variantstring
+tools:
+  - slaf_from_stave_mlaf:
+      description: |
+        PGEcore R script that converts stave MLAF output to SLAF tables.
+      homepage: https://github.com/PlasmoGenEpi/plasmodiumdrugres
+      documentation: https://plasmogenepi.github.io/PGEcore/reference/slaf_from_stave_mlaf.html
+      licence: ["MIT"]
+input:
+  - mlaf_base:
+      type: string
+      description: Base name / stub for the MLAF input group
+  - mlaf_input:
+      type: file
+      description: Multilocus allele frequency table (TSV)
+      pattern: "*"
+output:
+  - slaf:
+      - "${mlaf_input.getBaseName(3)}.aa_sl_from_ml.tsv":
+          type: file
+          description: Single-locus allele frequencies derived from MLAF
+          pattern: "${mlaf_input.getBaseName(3)}.aa_sl_from_ml.tsv"
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+          pattern: versions.yml
+authors:
+  - "@PlasmoGenEpi"
+maintainers:
+  - "@PlasmoGenEpi"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/slaf_from_stave_mlaf:409e9faea8baa13f
+      build_id: bd-409e9faea8baa13f_1
+      scan_id: sc-95dc05c79ea71460_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/slaf_from_stave_mlaf:ff1e10cac44c2327
+      build_id: bd-ff1e10cac44c2327_1
+      scan_id: sc-32f83de1c56b3e62_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/slaf_from_stave_mlaf:7973dda04fc17e99
+      build_id: bd-7973dda04fc17e99_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f0/f073209823f3bf084792041071652ee30ccee39a1e66196e3ef7700ee069416c/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/slaf_from_stave_mlaf:244d984dc8aef1b5
+      build_id: bd-244d984dc8aef1b5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/62/62db4f06828df4439ea62c9d7b19497cf995846a9c9ea394a0b0cb512fb60123/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/slaf_from_stave_mlaf/.conda-lock/linux_amd64-bd-409e9faea8baa13f_1.txt
+    linux/arm64:
+      lock_file: modules/local/slaf_from_stave_mlaf/.conda-lock/linux_arm64-bd-ff1e10cac44c2327_1.txt

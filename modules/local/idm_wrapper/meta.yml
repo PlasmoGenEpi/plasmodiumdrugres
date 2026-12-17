@@ -1,0 +1,57 @@
+name: idm_wrapper
+description: Estimate single-locus allele frequencies with the Incomplete Data Model (IDM)
+keywords:
+  - idm
+  - slaf
+  - allele frequency
+tools:
+  - idm_wrapper:
+      description: |
+        PGEcore Incomplete Data Model wrapper for SLAF estimation.
+      homepage: https://github.com/PlasmoGenEpi/plasmodiumdrugres
+      documentation: https://plasmogenepi.github.io/PGEcore/reference/IDM_wrapper.html
+      licence: ["MIT"]
+input:
+  - aa_calls_input:
+      type: file
+      description: Amino acid call table (TSV)
+      pattern: "*"
+output:
+  - slaf:
+      - "${aa_calls_input.getBaseName(3)}.aa_slaf.tsv":
+          type: file
+          description: IDM single-locus allele frequency table (tuple with stub name)
+          pattern: "${aa_calls_input.getBaseName(3)}.aa_slaf.tsv"
+  - versions:
+      - versions.yml:
+          type: file
+          description: Software versions
+          pattern: versions.yml
+authors:
+  - "@PlasmoGenEpi"
+maintainers:
+  - "@PlasmoGenEpi"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/idm_wrapper:d5932b119a13eaf4
+      build_id: bd-d5932b119a13eaf4_3
+      scan_id: sc-d69ba435ee7ef230_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/idm_wrapper:cc45882206d6a3d0
+      build_id: bd-cc45882206d6a3d0_3
+      scan_id: sc-64f148d1be947128_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/idm_wrapper:819c6d7dfd7ec862
+      build_id: bd-819c6d7dfd7ec862_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b482414ef51ff11af0005d8a89eea60c48fe78dab0720611b18d50e620b84920/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/idm_wrapper:9c04bcc773a1e667
+      build_id: bd-9c04bcc773a1e667_3
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e4/e444abf8fcf070d8f9671121c759d13947d84c0afe3451d544a5209bd8f3601c/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/idm_wrapper/.conda-lock/linux_amd64-bd-d5932b119a13eaf4_3.txt
+    linux/arm64:
+      lock_file: modules/local/idm_wrapper/.conda-lock/linux_arm64-bd-cc45882206d6a3d0_3.txt

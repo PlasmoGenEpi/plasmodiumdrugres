@@ -15,21 +15,57 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-include { PLASMODIUMDRUGRES  } from './workflows/plasmodiumdrugres'
+include { PLASMODIUMDRUGRES } from './workflows/plasmodiumdrugres'
 include { PIPELINE_INITIALISATION } from './subworkflows/local/utils_nfcore_plasmodiumdrugres_pipeline'
-include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_plasmodiumdrugres_pipeline'
-include { getGenomeAttribute      } from './subworkflows/local/utils_nfcore_plasmodiumdrugres_pipeline'
+include { PIPELINE_COMPLETION } from './subworkflows/local/utils_nfcore_plasmodiumdrugres_pipeline'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    GENOME PARAMETER VALUES
+    RUN MAIN WORKFLOW
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-// TODO nf-core: Remove this line if you don't need a FASTA file
-//   This is an example of how to use getGenomeAttribute() to fetch parameters
-//   from igenomes.config using `--genome`
-params.fasta = getGenomeAttribute('fasta')
+workflow {
+    //
+    // SUBWORKFLOW: Run initialisation tasks
+    //
+    PIPELINE_INITIALISATION(
+        params.version,
+        params.validate_params,
+        params.monochrome_logs,
+        args,
+        params.outdir,
+        params.help,
+        params.help_full,
+        params.show_hidden
+    )
+
+    //
+    // WORKFLOW: Run main workflow
+    //
+    NFCORE_PLASMODIUMDRUGRES(
+        PIPELINE_INITIALISATION.out.allele_table_ch,
+        PIPELINE_INITIALISATION.out.panel_info_bed_ch,
+        params.loci_of_interest_bed,
+        PIPELINE_INITIALISATION.out.population_assignment_ch,
+        PIPELINE_INITIALISATION.out.population_index_lookup_ch,
+        params.mlaf_method,
+        params.loci_groups,
+        params.slaf_method,
+        PIPELINE_INITIALISATION.out.versions
+    )
+    //
+    // SUBWORKFLOW: Run completion tasks
+    //
+    PIPELINE_COMPLETION(
+        params.email,
+        params.email_on_fail,
+        params.plaintext_email,
+        params.outdir,
+        params.monochrome_logs,
+        NFCORE_PLASMODIUMDRUGRES.out.unassigned_count,
+    )
+}
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -41,70 +77,34 @@ params.fasta = getGenomeAttribute('fasta')
 // WORKFLOW: Run main analysis pipeline depending on type of input
 //
 workflow NFCORE_PLASMODIUMDRUGRES {
-
     take:
-    samplesheet // channel: samplesheet read in from --input
+    allele_table_ch
+    panel_info_bed_ch
+    loci_of_interest_bed
+    population_assignment_ch
+    population_index_lookup_ch
+    mlaf_method
+    loci_groups
+    slaf_method
+    ch_versions
 
     main:
 
     //
     // WORKFLOW: Run pipeline
     //
-    PLASMODIUMDRUGRES (
-        samplesheet,
-        params.multiqc_config,
-        params.multiqc_logo,
-        params.multiqc_methods_description,
-        params.outdir,
+    PLASMODIUMDRUGRES(
+        allele_table_ch,
+        panel_info_bed_ch,
+        loci_of_interest_bed,
+        population_assignment_ch,
+        population_index_lookup_ch,
+        mlaf_method,
+        loci_groups,
+        slaf_method,
+        ch_versions
     )
+
     emit:
-    multiqc_report = PLASMODIUMDRUGRES.out.multiqc_report // channel: /path/to/multiqc_report.html
+    unassigned_count = PLASMODIUMDRUGRES.out.unassigned_count
 }
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    RUN MAIN WORKFLOW
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
-
-workflow {
-
-    main:
-    //
-    // SUBWORKFLOW: Run initialisation tasks
-    //
-    PIPELINE_INITIALISATION (
-        params.version,
-        params.validate_params,
-        params.monochrome_logs,
-        args,
-        params.outdir,
-        params.input,
-        params.help,
-        params.help_full,
-        params.show_hidden
-    )
-
-    //
-    // WORKFLOW: Run main workflow
-    //
-    NFCORE_PLASMODIUMDRUGRES (
-        PIPELINE_INITIALISATION.out.samplesheet
-    )
-    //
-    // SUBWORKFLOW: Run completion tasks
-    //
-    PIPELINE_COMPLETION (
-        params.email,
-        params.email_on_fail,
-        params.plaintext_email,
-        params.outdir,
-        params.monochrome_logs,
-        NFCORE_PLASMODIUMDRUGRES.out.multiqc_report
-    )
-}
-
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    THE END
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/

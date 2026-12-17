@@ -3,13 +3,16 @@
     IMPORT MODULES / SUBWORKFLOWS / FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
-include { FASTQC                 } from '../modules/nf-core/fastqc/main'
-include { MULTIQC                } from '../modules/nf-core/multiqc/main'
-include { paramsSummaryMap       } from 'plugin/nf-schema'
-include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
-include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_plasmodiumdrugres_pipeline'
 
+include { TRANSLATE_LOCI_OF_INTEREST } from '../modules/local/translate_loci_of_interest'
+include { SPLIT_AA_TABLE_BY_POP } from '../modules/local/split_aa_table_by_population'
+include { SPLIT_ALLELE_TABLE_BY_POP } from '../modules/local/split_allele_table_by_population'
+include { ESTIMATE_ALLELE_PREVALENCE_NAIVE } from '../modules/local/estimate_allele_prevalence_naive'
+include { ESTIMATE_MLAF } from '../subworkflows/local/estimate_mlaf'
+include { ESTIMATE_SLAF } from '../subworkflows/local/estimate_slaf'
+include { MERGE_TABLES } from '../modules/local/merge_tables'
+include { CONCAT_TABLES } from '../modules/local/concat_tables'
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     RUN MAIN WORKFLOW
@@ -17,85 +20,132 @@ include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_plas
 */
 
 workflow PLASMODIUMDRUGRES {
-
     take:
-    ch_samplesheet // channel: samplesheet read in from --input
-    multiqc_config
-    multiqc_logo
-    multiqc_methods_description
-    outdir
+    allele_table
+    panel_info_bed_with_ref
+    loci_of_interest_bed
+    population_assignment
+    population_index_lookup
+    mlaf_method
+    loci_groups
+    slaf_method
+    ch_versions
 
     main:
+    // Avoid gating on `population_map` directly: this is a channel handle and can be truthy
+    // even when it's effectively "missing", causing downstream processes to receive null paths.
+    // Instead, decide based on pipeline parameters used to construct `population_map`.
+    def has_population_assignment = params.population_assignment || (params.pmo && params.pmo_population_fields)
 
-    def ch_versions = channel.empty()
-    def ch_multiqc_files = channel.empty()
-    //
-    // MODULE: Run FastQC
-    //
-    FASTQC(ch_samplesheet)
-    ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.map{ _meta, file -> file })
+    TRANSLATE_LOCI_OF_INTEREST(allele_table, panel_info_bed_with_ref, file(loci_of_interest_bed))
+    ch_versions = ch_versions.mix(TRANSLATE_LOCI_OF_INTEREST.out.versions)
+
+    // Split allele table by population for mhaps_freq (only when population_map)
+    if (slaf_method == "mhaps_freq" && has_population_assignment) {
+        SPLIT_ALLELE_TABLE_BY_POP(allele_table, population_assignment)
+        mhaps_allele_table_ch = (SPLIT_ALLELE_TABLE_BY_POP.out.per_pop_tables).flatten()
+        ch_versions = ch_versions.mix(SPLIT_ALLELE_TABLE_BY_POP.out.versions)
+    } else if (slaf_method == "mhaps_freq") {
+        mhaps_allele_table_ch = allele_table
+    } else {
+        mhaps_allele_table_ch = channel.empty()
+    }
+
+    // Split amino acid table if population map is provided
+    if (has_population_assignment) {
+        SPLIT_AA_TABLE_BY_POP(TRANSLATE_LOCI_OF_INTEREST.out.collapsed_amino_acid_calls, population_assignment)
+        aa_table_ch = (SPLIT_AA_TABLE_BY_POP.out.per_pop_tables).flatten()
+        ch_versions = ch_versions.mix(SPLIT_AA_TABLE_BY_POP.out.versions)
+
+        // Specimens missing from the population assignment are excluded from every population-level output
+        ch_unassigned_count = SPLIT_AA_TABLE_BY_POP.out.unassigned_report
+            .map { report -> report.readLines().findAll { line -> line.trim() }.size() }
+        // Warn as soon as the split finishes; the ANSI progress display can overwrite this line, so
+        // PIPELINE_COMPLETION repeats it after the run summary where it stays visible
+        ch_unassigned_count.subscribe { n_unassigned ->
+            log.warn "${n_unassigned} specimen(s) not found in the population assignment were excluded from all outputs. " +
+                "See ${params.outdir}/unassigned_specimens.txt"
+        }
+    } else {
+        aa_table_ch = TRANSLATE_LOCI_OF_INTEREST.out.collapsed_amino_acid_calls
+        ch_unassigned_count = channel.empty()
+    }
+
+    // Estimate Single Locus Allele Prevalence
+    ESTIMATE_ALLELE_PREVALENCE_NAIVE(aa_table_ch)
+    ch_versions = ch_versions.mix(ESTIMATE_ALLELE_PREVALENCE_NAIVE.out.versions)
+
+    // Estimate Multi Locus Allele Frequency (requires --loci_groups)
+    if (loci_groups) {
+        ESTIMATE_MLAF(mlaf_method, aa_table_ch, file(loci_groups))
+        mlaf_output_ch = ESTIMATE_MLAF.out.mlaf_output
+        sl_from_ml_output_ch = ESTIMATE_MLAF.out.sl_from_ml_output
+        ch_versions = ch_versions.mix(ESTIMATE_MLAF.out.versions)
+    } else {
+        mlaf_output_ch = channel.empty()
+        sl_from_ml_output_ch = channel.empty()
+    }
+
+    // Estimate Single Locus Allele Frequency. Select appropriate input channel based on slaf_method.
+    slaf_method_input = slaf_method == "mhaps_freq" ? mhaps_allele_table_ch : aa_table_ch
+    ESTIMATE_SLAF(
+        slaf_method,
+        slaf_method_input,
+        slaf_method == "mhaps_freq" ? TRANSLATE_LOCI_OF_INTEREST.out.loci_of_interest_for_target_for_microhap : channel.empty()
+    )
+    slaf_output = ESTIMATE_SLAF.out.slaf_output
+    ch_versions = ch_versions.mix(ESTIMATE_SLAF.out.versions)
+
+    // -------------------------------------------------------------------------
+    // Merge per-population outputs and concat into final summaries
+    // -------------------------------------------------------------------------
+    all_outputs = ESTIMATE_ALLELE_PREVALENCE_NAIVE.out.allele_prevalence.mix(
+        mlaf_output_ch,
+        sl_from_ml_output_ch,
+        slaf_output)
+    outputs_per_population = all_outputs.groupTuple()
+
+    population_index_lookup_for_merge = has_population_assignment
+        ? population_index_lookup.first()
+        : channel.value(file("${projectDir}/assets/empty_population_index_lookup.tsv"))
+
+    if (has_population_assignment) {
+        MERGE_TABLES(outputs_per_population, population_index_lookup_for_merge)
+    } else {
+        updated_ch = outputs_per_population.map { _pop_index, files ->
+            [params.population_label, files]
+        }
+        MERGE_TABLES(updated_ch, population_index_lookup_for_merge)
+    }
+    ch_versions = ch_versions.mix(MERGE_TABLES.out.versions)
+
+    all_sl_summary_ch = MERGE_TABLES.out.sl_summary.collect()
+    all_ml_summary_ch = MERGE_TABLES.out.ml_summary.collect()
+    all_sl_from_ml_summary_ch = MERGE_TABLES.out.sl_from_ml_summary.collect()
+
+    CONCAT_TABLES(
+        all_sl_summary_ch,
+        all_ml_summary_ch,
+        all_sl_from_ml_summary_ch,
+        file(loci_of_interest_bed)
+    )
+    ch_versions = ch_versions.mix(CONCAT_TABLES.out.versions)
 
     //
     // Collate and save software versions
     //
-    def topic_versions = channel.topic("versions")
-        .distinct()
-        .branch { entry ->
-            versions_file: entry instanceof Path
-            versions_tuple: true
-        }
-
-    def topic_versions_string = topic_versions.versions_tuple
-        .map { process, tool, version ->
-            [ process[process.lastIndexOf(':')+1..-1], "  ${tool}: ${version}" ]
-        }
-        .groupTuple(by:0)
-        .map { process, tool_versions ->
-            tool_versions.unique().sort()
-            "${process}:\n${tool_versions.join('\n')}"
-        }
-
-    def ch_collated_versions = softwareVersionsToYAML(ch_versions.mix(topic_versions.versions_file))
-        .mix(topic_versions_string)
+    softwareVersionsToYAML(ch_versions)
         .collectFile(
-            storeDir: "${outdir}/pipeline_info",
-            name: 'nf_core_'  +  'plasmodiumdrugres_software_'  + 'mqc_'  + 'versions.yml',
+            storeDir: "${params.outdir}/pipeline_info",
+            name: 'nf_core_plasmodiumdrugres_software_versions.yml',
             sort: true,
             newLine: true
         )
 
-    //
-    // MODULE: MultiQC
-    //
-    ch_multiqc_files = ch_multiqc_files.mix(ch_collated_versions)
-    def ch_summary_params = paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json")
-    def ch_workflow_summary = channel.value(paramsSummaryMultiqc(ch_summary_params))
-    ch_multiqc_files = ch_multiqc_files.mix(ch_workflow_summary.collectFile(name: 'workflow_summary_mqc.yaml'))
-    def ch_multiqc_custom_methods_description = multiqc_methods_description
-        ? file(multiqc_methods_description, checkIfExists: true)
-        : file("${projectDir}/assets/methods_description_template.yml", checkIfExists: true)
-    def ch_methods_description = channel.value(methodsDescriptionText(ch_multiqc_custom_methods_description))
-    ch_multiqc_files = ch_multiqc_files.mix(ch_methods_description.collectFile(name: 'methods_description_mqc.yaml', sort: true))
-    MULTIQC(
-        ch_multiqc_files.flatten().collect().map { files ->
-            [
-                [id: 'plasmodiumdrugres'],
-                files,
-                multiqc_config
-                    ? file(multiqc_config, checkIfExists: true)
-                    : file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true),
-                multiqc_logo ? file(multiqc_logo, checkIfExists: true) : [],
-                [],
-                [],
-            ]
-        }
-    )
-    emit:multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
-    versions       = ch_versions                 // channel: [ path(versions.yml) ]
+    emit:
+    sl_summary     = CONCAT_TABLES.out.sl_summary
+    ml_summary     = CONCAT_TABLES.out.ml_summary
+    raw_summaries  = CONCAT_TABLES.out.raw_summaries
+    unassigned_count = ch_unassigned_count
+    versions       = ch_versions
 }
-
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    THE END
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/

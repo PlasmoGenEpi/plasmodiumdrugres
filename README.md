@@ -21,47 +21,53 @@
 
 ## Introduction
 
-**nf-core/plasmodiumdrugres** is a bioinformatics pipeline that ...
+**nf-core/plasmodiumdrugres** is a bioinformatics pipeline for analyzing drug resistance markers from microhaplotype data. It translates variants into amino acid changes at drug resistance loci and estimates allele frequencies and prevalences at both single-locus and multi-locus levels. Microhaplotype data can be supplied in the form of an allele table or a [PMO](https://plasmogenepi.github.io/PMO_Docs/) file.
 
-<!-- TODO nf-core:
-   Complete this sentence with a 2-3 sentence summary of what types of data the pipeline ingests, a brief overview of the
-   major pipeline sections and the types of output it produces. You're giving an overview to someone new
-   to nf-core here, in 15-20 seconds. For an example, see https://github.com/nf-core/rnaseq/blob/master/README.md#introduction
--->
+The pipeline was developed for _Plasmodium falciparum_, and ships an example set of _P. falciparum_ drug resistance loci, but it is not limited to it. It can be applied to any organism where microhaplotypes are available, given a matching reference and a BED file of the loci of interest. It would be most useful for pathogens where infections can be polyclonal and the genotype of interest is comprised of multiple variants (multilocus).
 
-<!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
-     workflows use the "tube map" design for that. See https://nf-co.re/docs/community/brand/workflow-schematics#examples for examples.   -->
-<!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->1. Read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))2. Present QC for raw reads ([`MultiQC`](http://multiqc.info/))
+![metro_map](./assets/plasmodiumdrugres_metromap.svg)
+
+1. Translate loci of interest ([`PGEcore`](https://github.com/PlasmoGenEpi/PGEcore))
+2. Split by population
+3. Estimate allele prevalence ([`PGEcore`](https://github.com/PlasmoGenEpi/PGEcore))
+4. Estimate multilocus allele frequency. Choice of method between:
+   1. [MultiLociBiallelicModel](https://www.frontiersin.org/articles/10.3389/fepid.2022.943625/full) ([`PGEcore` wrapper script](https://github.com/PlasmoGenEpi/PGEcore))
+   2. [FreqEstimationModel](https://doi.org/10.1186/1475-2875-13-102) ([`PGEcore` wrapper script](https://github.com/PlasmoGenEpi/PGEcore))
+   3. Naive method ([`PGEcore`](https://github.com/PlasmoGenEpi/PGEcore))
+5. Estimate single locus allele frequency. Choice of method between:
+   1. [Incomplete data model (IDM)](https://doi.org/10.1371/journal.pone.0287161) ([`PGEcore` wrapper script](https://github.com/PlasmoGenEpi/PGEcore))
+   2. [Naive `PGEcore` method](https://github.com/PlasmoGenEpi/PGEcore)
+   3. [mhaps_freq (from microhaplotype frequencies via DCIFER)](https://github.com/PlasmoGenEpi/PGEcore)
+6. Merge prevalence and frequency outputs
+7. Concatenate population outputs into standardized summary tables, while preserving full tool-specific columns in `raw_summaries/`
 
 ## Usage
 
 > [!NOTE]
 > If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
 
-<!-- TODO nf-core: Describe the minimum required steps to execute the pipeline, e.g. how to prepare samplesheets.
-     Explain what rows and columns represent. For instance (please edit as appropriate):
+The pipeline accepts either a [Portable Microhaplotype Object (PMO)](https://plasmogenepi.github.io/PMO_Docs/) or an allele table plus panel BED. You must also provide a [loci of interest BED](https://nf-co.re/plasmodiumdrugres/usage#loci-of-interest-input). Optionally provide [loci groups](https://nf-co.re/plasmodiumdrugres/usage#loci-groups) for multi-locus estimates and a population assignment for multi-population runs.
 
-First, prepare a samplesheet with your input data that looks as follows:
-
-`samplesheet.csv`:
-
-```csv
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-```
-
-Each row represents a fastq file (single-end) or a pair of fastq files (paired end).
-
--->
-
-Now, you can run the pipeline using:
-
-<!-- TODO nf-core: update the following command to include all required parameters for a minimal example -->
+Now, you can run the pipeline using a PMO:
 
 ```bash
 nextflow run nf-core/plasmodiumdrugres \
    -profile <docker/singularity/.../institute> \
-   --input samplesheet.csv \
+   --pmo input_file.pmo \
+   --loci_of_interest_bed loci_of_interest.bed \
+   --loci_groups loci_groups.tsv \
+   --outdir <OUTDIR>
+```
+
+Or with an allele table:
+
+```bash
+nextflow run nf-core/plasmodiumdrugres \
+   -profile <docker/singularity/.../institute> \
+   --allele_table allele_table.tsv \
+   --panel_info_bed panel_info.bed \
+   --loci_of_interest_bed loci_of_interest.bed \
+   --loci_groups loci_groups.tsv \
    --outdir <OUTDIR>
 ```
 
@@ -76,13 +82,20 @@ To see the results of an example test run with a full size dataset refer to the 
 For more details about the output files and reports, please refer to the
 [output documentation](https://nf-co.re/plasmodiumdrugres/output).
 
+Main results include standardized `sl_summary.tsv` and `ml_summary.tsv` tables, plus full tool-specific concatenated tables under `raw_summaries/`.
+
 ## Credits
 
 nf-core/plasmodiumdrugres was originally written by PlasmoGenEpi.
 
-We thank the following people for their extensive assistance in the development of this pipeline:
+We specifically thank the following people for their extensive assistance in the development of this pipeline:
 
-<!-- TODO nf-core: If applicable, make list of people who have also contributed -->
+- Kathryn Murie
+- Nicholas Hathaway
+- Alfred Hubbard
+- Jorge Amaya-Romero
+
+A special thanks to everyone in the community who contributes to PGEcore and continues to do so.
 
 ## Contributions and Support
 
@@ -94,8 +107,6 @@ For further information or help, don't hesitate to get in touch on the [Slack `#
 
 <!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->
 <!-- If you use nf-core/plasmodiumdrugres for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->
-
-<!-- TODO nf-core: Add bibliography of tools and data used in your pipeline -->
 
 An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
 

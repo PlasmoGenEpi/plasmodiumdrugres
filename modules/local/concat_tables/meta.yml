@@ -1,0 +1,94 @@
+name: concat_tables
+description: |
+  Concatenate per-population summary tables into standardized SL/ML outputs,
+  and archive full tool-specific columns under raw_summaries/.
+keywords:
+  - concatenate
+  - summary
+  - tables
+  - standardize
+tools:
+  - concat_tables:
+      description: |
+        R helper that row-binds SL/ML/SL-from-ML summary tables, writes full
+        concatenated tables to raw_summaries/, and emits standardized
+        sl_summary.tsv / ml_summary.tsv with a fixed column schema.
+      homepage: https://github.com/PlasmoGenEpi/plasmodiumdrugres
+      documentation: https://github.com/PlasmoGenEpi/plasmodiumdrugres
+      licence: ["MIT"]
+input:
+  - sl_files:
+      type: file
+      description: Collected per-population SL summary TSVs
+      pattern: "*"
+  - ml_files:
+      type: file
+      description: Collected per-population ML summary TSVs
+      pattern: "*"
+  - sl_from_ml_files:
+      type: file
+      description: Collected per-population SL-from-ML summary TSVs
+      pattern: "*"
+  - loci_of_interest:
+      type: file
+      description: |
+        Loci of interest table. When it contains a gene column, sl_summary.tsv
+        and ml_summary.tsv gain a gene column. Multi-locus gene names are
+        separated by ';' in variant-string order.
+      pattern: "*.bed"
+output:
+  - sl_summary:
+      - sl_summary.tsv:
+          type: file
+          description: |
+            Standardized single-locus summary table (population, variant, optional
+            gene, prev, sample_count, sample_total, freq).
+          pattern: sl_summary.tsv
+  - ml_summary:
+      - ml_summary.tsv:
+          type: file
+          description: |
+            Standardized multilocus summary table (population, group_id, variant,
+            optional gene, optional prev/sample_count/sample_total, freq).
+            Multi-locus gene values are ';' separated in variant-string order.
+          pattern: ml_summary.tsv
+  - raw_summaries:
+      - raw_summaries:
+          type: directory
+          description: |
+            Directory of concatenated summaries before column standardization
+            (raw_sl_summary.tsv, raw_ml_summary.tsv, raw_sl_from_ml_summary.tsv).
+          pattern: raw_summaries
+  - versions:
+      - versions.yml:
+          type: file
+          description: Software versions
+          pattern: versions.yml
+authors:
+  - "@PlasmoGenEpi"
+maintainers:
+  - "@PlasmoGenEpi"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/tidyverse_tables:c07d709009059eb9
+      build_id: bd-c07d709009059eb9_1
+      scan_id: sc-881821e22584e703_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/tidyverse_tables:ffee73b5f5db8a6b
+      build_id: bd-ffee73b5f5db8a6b_1
+      scan_id: sc-3847eaeec6cc9ba1_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/tidyverse_tables:565b0534472e6e72
+      build_id: bd-565b0534472e6e72_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c1/c18625cb21daa95ff946abd08897a21a4e747257f7282d52c070db9b268cb036/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/tidyverse_tables:eb638a79c53b3797
+      build_id: bd-eb638a79c53b3797_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/13/13ebff194324bc29f494831d874c29068468ef584f909ef7578025288c8bee62/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/concat_tables/.conda-lock/linux_amd64-bd-c07d709009059eb9_1.txt
+    linux/arm64:
+      lock_file: modules/local/concat_tables/.conda-lock/linux_arm64-bd-ffee73b5f5db8a6b_1.txt
