@@ -2,6 +2,7 @@ lint:
   files_exist:
     - assets/multiqc_config.yml
   files_unchanged:
+    - .github/PULL_REQUEST_TEMPLATE.md
     - .gitignore
     - assets/nf-core-plasmodiumdrugres_logo_light.png
     - docs/images/nf-core-plasmodiumdrugres_logo_light.png
